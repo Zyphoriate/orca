@@ -4,7 +4,7 @@ import {
   clearWsFallbackPort,
   readWsFallbackPort,
   wsFallbackPortLadder
-} from '../../runtime/rpc/transports/websocket/ws-fallback-port-store'
+} from '../../../shared/remote-runtime/ws-fallback-port-store'
 
 type OrcadWsPortOptions = {
   wsPort?: number

@@ -5,10 +5,10 @@ import {
   isLoopbackBindHost,
   ORCAD_LOOPBACK_BIND_HOST,
   resolveOrcadBindHost
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
-import { isPairingWildcardHostname } from '../../shared/network/pairing-url'
-import { WEB_CLIENT_INDEX_FILENAME } from '../../shared/web-client/bundled-web-client-root'
-import { DEFAULT_WS_PORT } from '../runtime/rpc/server/runtime-rpc-pairing-types'
+} from '../remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { isPairingWildcardHostname } from '../network/pairing-url'
+import { WEB_CLIENT_INDEX_FILENAME } from '../web-client/bundled-web-client-root'
+import { DEFAULT_WS_PORT } from '../remote-runtime/runtime-ws-port'
 
 export const WEBUI_BIND_ENV = 'ORCA_WEBUI_BIND'
 export const WEBUI_PUBLIC_URL_ENV = 'ORCA_WEBUI_PUBLIC_URL'

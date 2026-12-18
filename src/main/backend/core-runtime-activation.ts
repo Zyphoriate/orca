@@ -5,10 +5,8 @@ import { prepareBackendDaemon } from './core-daemon-startup'
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import {
-  describeOrcadBindExposure,
-  resolveOrcadBindHost
-} from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { describeOrcadBindExposure } from '../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
+import { resolveOrcadServeBindHost } from '../orcad/serve-startup/orcad-serve-bind-host'
 import {
   startOrcadAgentSessionRecordStoreOpen,
   stopOrcadStructuredAgentSessions
@@ -271,7 +269,7 @@ export async function activateBackendRuntime(
 
   const connector = await installOrcadConnectorHost(runtime, profileStore, registerCleanup)
 
-  const bindHost = resolveOrcadBindHost(host.options.bind)
+  const bindHost = resolveOrcadServeBindHost(host.options.bind, runtimeUserDataPath)
   const rpc = createOrcadRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
   runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
@@ -314,7 +312,7 @@ export async function activateBackendRuntime(
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
   const readiness = await buildOrcadServeReadiness({
-    options: host.options,
+    options: { ...host.options, userDataPath: runtimeUserDataPath },
     runtimeId: runtime.getRuntimeId(),
     rpc,
     collectHealth

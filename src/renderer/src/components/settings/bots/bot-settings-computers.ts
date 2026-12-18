@@ -28,6 +28,7 @@ import {
   subscribeRelayedWslHosts
 } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
 import { sharedBotHostOf } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 
 /** A computer of this account with its own group: not this one, and not a shared agent's host,
  *  which shows only as a row in This computer › Messages from other computers. */
@@ -100,15 +101,14 @@ export function useBotSettingsComputers(): BotSettingsComputer[] {
           }
         ]
   )
-  return [
-    {
-      hostId: LOCAL_EXECUTION_HOST_ID,
-      name: translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t),
-      local: true,
-      state: 'live'
-    },
-    ...servers
-  ]
+  const localComputer: BotSettingsComputer = {
+    hostId: LOCAL_EXECUTION_HOST_ID,
+    name: translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t),
+    local: true,
+    state: 'live'
+  }
+  // A web window's own machine runs nothing; the server it paired to is already a row.
+  return [...(clientSuppressesLocalExecutionHost() ? [] : [localComputer]), ...servers]
 }
 
 /**

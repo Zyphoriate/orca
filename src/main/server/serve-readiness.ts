@@ -28,6 +28,8 @@ export type ServeReadiness = {
   advertisedEndpoint: string | null
   managedWslCliReconciliation: 'pending' | 'settled' | 'failed'
   pairing: ServePairingReadiness
+  /** Set when the WebUI access key is enabled; carries the access key in its URL. */
+  webuiUrl?: string
   /** Optional for older/Electron hosts: absence means unreported, never healthy. Carries build identity, Node ABI and terminal-daemon self-test. */
   health?: OrcadHealth
 }
@@ -84,6 +86,7 @@ export function renderServeReadiness(
       advertisedEndpoint: readiness.advertisedEndpoint,
       managedWslCliReconciliation: readiness.managedWslCliReconciliation,
       pairing: readiness.pairing,
+      ...(readiness.webuiUrl ? { webuiUrl: readiness.webuiUrl } : {}),
       ...(readiness.health ? { health: readiness.health } : {})
     })
   }
@@ -122,6 +125,9 @@ function renderHumanReadiness(readiness: ServeReadiness): string {
   } else {
     lines.push(`Pairing unavailable: ${readiness.pairing.reason}`)
     lines.push(`Pairing guidance: ${readiness.pairing.guidance}`)
+  }
+  if (readiness.webuiUrl) {
+    lines.push(`WebUI URL: ${readiness.webuiUrl}`)
   }
   return lines.join('\n')
 }

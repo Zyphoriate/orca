@@ -6,12 +6,12 @@ import {
   type IntegrationHostWritePin
 } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { localHostLabelForViewer } from '@/runtime/hosts/display/execution-host-label'
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { isConnectedRuntimeHostState } from '../../../../../shared/remote-runtime/host-status/runtime-host-connection-state'
 import type { HostOwnedIntegration } from '../../../../../shared/settings/host-owned-integrations'
-import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useScopeServerName } from '../../provider-accounts/use-provider-host-scope'
 import type { SettingsHostScope } from '../../settings/host-scope/settings-host-scope'
@@ -113,7 +113,7 @@ export function useHostIntegrationConnection<
     ? `${environmentId}@${pairingRevision ?? ''}${connectionEpoch ? `/${connectionEpoch}` : ''}`
     : LOCAL_HOST_KEY
   const serverName = useScopeServerName(target)
-  const hostLabel = serverName ?? getLocalExecutionHostLabel()
+  const hostLabel = serverName ?? localHostLabelForViewer(t)
   const hostConnected = useRuntimeHostStatusSelector(environmentId, (entry) =>
     environmentId ? isConnectedRuntimeHostState(runtimeHostConnectionStateForEntry(entry)) : true
   )

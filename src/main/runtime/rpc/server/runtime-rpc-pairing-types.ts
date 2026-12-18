@@ -54,7 +54,8 @@ export type OrcaRuntimeRpcServerOptions = {
     includeForwardedPairings: boolean
   }
   webClientRoot?: string
-  // Test-only timing overrides; production keeps design §3.1 defaults.
+  /** Self-hosted WebUI: same-origin browsers with the access key mint runtime-scope pairing offers over HTTP. */
+  enableWebui?: boolean // Test-only timing overrides; production keeps design §3.1 defaults.
   keepaliveIntervalMs?: number
   longPollCap?: number
   /** An update candidate binds its endpoints but answers nothing until `openCommittedAdmission`. */
@@ -182,3 +183,16 @@ export function webClientPathForEndpoint(pathname: string): string {
   }
   return `${pathname.replace(/\/$/, '')}/web-index.html`
 }
+
+/** One validated WebUI browser request: the key it presented and where it came from. */
+export type WebuiOfferRequest = {
+  accessKey: string
+  /** Endpoint the minted offer advertises, or null to advertise what the listener bound. */
+  address: string | null
+  /** The peer address is off this machine, so its device must be allowed to return from the network. */
+  offComputer: boolean
+}
+
+export type WebuiOfferResult =
+  | { available: true; pairingUrl: string; endpoint?: string; deviceId?: string }
+  | { available: false; reason?: 'unauthorized' | 'unavailable'; guidance: string }

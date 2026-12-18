@@ -23,6 +23,7 @@ import {
   type PairingOfferPrerequisites
 } from './pairing/pairing-offer-prerequisites'
 import { RuntimeRpcNetworkExposure } from './runtime-rpc-network-exposure'
+import { createWebuiOfferForHost, webuiKeyValidator } from './webui-transport-options'
 import { MobileDesktopRelay } from '../../mobile-desktop-relay/mobile-desktop-relay'
 import { RelayedPhoneServers } from '../../mobile-desktop-relay/relayed-phone-servers'
 import type { MobileDesktopRelayHosts } from '../../mobile-desktop-relay/mobile-desktop-relay-hosts'
@@ -38,7 +39,9 @@ import {
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
   pairingUnavailable,
   type MobileRelayPairingProvider,
-  type PairingOfferUnavailable
+  type PairingOfferUnavailable,
+  type WebuiOfferRequest,
+  type WebuiOfferResult
 } from './runtime-rpc-pairing-types'
 import {
   pendingVmCheckouts,
@@ -315,6 +318,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     }
   }
 
+  createWebuiOffer(args: WebuiOfferRequest): Promise<WebuiOfferResult> {
+    return createWebuiOfferForHost(webuiKeyValidator(this.userDataPath), args, (offerArgs) =>
+      this.createPairingOffer(offerArgs)
+    )
+  }
   protected queueOrRetainRelayDeviceRevoke(deviceId: string, binding: RelayDeviceBinding): void {
     if (!this.queueRelayDeviceRevoke(binding)) {
       try {

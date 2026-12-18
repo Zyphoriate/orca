@@ -17,6 +17,11 @@ import type {
 import type { ExecutionHostRegistryEntry } from '../../../../../../shared/execution-host/execution-host-registry-entry'
 
 import { getExecutionHostHealthLabel } from '@/runtime/hosts/display/runtime-host-copy'
+import {
+  clientSuppressesLocalExecutionHost,
+  withoutLocalExecutionHost
+} from '@/runtime/hosts/selection/web-host-policy'
+import { relayedWslHostOf } from '../../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
 import { pickerExecutionHosts } from '../../../../../../shared/execution-host/managed-orcad-execution-host'
 import { getCheckedHostRows } from '../../../../../../shared/workspace-view/workspace-host-visibility'
 import type { RuntimeCompatVerdict } from '../../../../../../shared/remote-runtime/protocol/protocol-compat'
@@ -122,7 +127,8 @@ export function buildSidebarHostOptions(
   const activeRuntimeHostId = args.settings?.activeRuntimeEnvironmentId?.trim()
     ? toRuntimeExecutionHostId(args.settings.activeRuntimeEnvironmentId.trim())
     : null
-  return buildExecutionHostRegistry({
+  const webClient = clientSuppressesLocalExecutionHost()
+  const rows: SidebarHostOption[] = buildExecutionHostRegistry({
     repos: args.repos,
     settings: args.settings,
     sshTargetLabels: args.sshTargetLabels,
@@ -179,6 +185,12 @@ export function buildSidebarHostOptions(
       presence: host.id === activeRuntimeHostId ? 'active' : 'project'
     }
   })
+  // A browser tab's own machine, and the distros registered on it, run nothing it can reach.
+  return webClient
+    ? withoutLocalExecutionHost(rows, (host) => host.id).filter(
+        (host) => !wslDistroByHostId.has(host.id) || relayedWslHostOf(host.id) !== null
+      )
+    : rows
 }
 
 function wslHostRowFields(
@@ -205,7 +217,7 @@ export function buildSidebarHostScopeOptions(
   allHosts: readonly SidebarHostOption[],
   t: Translate = translate
 ): SidebarHostScopeOption[] {
-  const hosts = pickerExecutionHosts(allHosts)
+  const hosts = withoutLocalExecutionHost(pickerExecutionHosts(allHosts), (host) => host.id)
   return [
     {
       id: ALL_EXECUTION_HOSTS_SCOPE,

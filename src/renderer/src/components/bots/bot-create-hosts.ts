@@ -16,6 +16,7 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { buildExecutionHostRegistry } from '../../../../shared/execution-host/execution-host-registry'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
 import { lastVerifiedRuntimeStatus } from '../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { useBotWslSetup, type BotWslSetup } from './use-bot-wsl-setup'
@@ -104,15 +105,15 @@ export function botCreateHosts(input: BotCreateHostsInput): BotCreateHost[] {
       label: host.label,
       blocked: 'needs-server'
     }))
-  return [
-    {
-      hostId: LOCAL_EXECUTION_HOST_ID,
-      label: translateHostDisplayLabel(registry[0], input.t),
-      platform: getRendererAppPlatform()
-    },
-    ...runtimes,
-    ...sshOnly
-  ]
+  const localRow: BotCreateHost = {
+    hostId: LOCAL_EXECUTION_HOST_ID,
+    label: translateHostDisplayLabel(registry[0], input.t),
+    platform: getRendererAppPlatform()
+  }
+  // A web tab's `local` routes to its one paired server, so both rows name one machine; keep the
+  // local row only when no server row would be left to pick.
+  const dropLocal = clientSuppressesLocalExecutionHost() && runtimes.length > 0
+  return [...(dropLocal ? [] : [localRow]), ...runtimes, ...sshOnly]
 }
 
 /** Why a bot can't go on `host`, naming it; `updatable` when the server-update dialog can update it. */

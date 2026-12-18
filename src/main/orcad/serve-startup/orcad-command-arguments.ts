@@ -40,6 +40,10 @@ Options:
 
 Environment:
   ORCA_USER_DATA           Data directory for this instance's profile and state.
+  ORCA_WEBUI_BIND          Literal IP the browser entry also listens on, e.g.
+                           0.0.0.0, when "orca webui on --bind" saved another one.
+  ORCA_WEBUI_PUBLIC_URL    Address browsers open and pairing offers advertise,
+                           e.g. http://192.168.1.20:6768 or https://orca.example.com.
   NODE_USE_SYSTEM_CA       Set to 0 to stop orcad from adding host OS
                            certificates to its own HTTPS calls (does not
                            remove the runtime's own trust).

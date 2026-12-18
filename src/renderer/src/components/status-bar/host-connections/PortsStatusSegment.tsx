@@ -88,7 +88,7 @@ export const PortsStatusSegment = React.memo(function PortsStatusSegment(): Reac
         return override
       }
       if (host.kind === 'local') {
-        // Name the scanned host’s OS, not the paired web client’s userAgent.
+        // A scan names the machine it ran on; a web tab has none, so the choke point says its server.
         const platform = scansByKey[scanKey]?.platform
         return translateLocalExecutionHostLabel(
           getLocalExecutionHostLabel(platform === 'unknown' ? null : platform),

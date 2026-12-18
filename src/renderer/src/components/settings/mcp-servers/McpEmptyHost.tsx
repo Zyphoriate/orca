@@ -5,6 +5,7 @@ import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { readMcpServerList } from '@/runtime/mcp-servers/mcp-servers-client'
 
@@ -29,11 +30,13 @@ export function McpEmptyHost({
 }): React.JSX.Element {
   const t = useTranslate()
   const localName = translateLocalExecutionHostLabel(undefined, t)
+  // A web window has no computer of its own to copy this host's servers from.
+  const hasOwnComputer = !clientSuppressesLocalExecutionHost()
   // Ids of this computer's own servers, when it has any and Settings shows another host.
   const [localIds, setLocalIds] = useState<string[]>([])
   const remote = target.kind === 'environment'
   useEffect(() => {
-    if (!remote) {
+    if (!remote || !hasOwnComputer) {
       return
     }
     let live = true
@@ -49,9 +52,9 @@ export function McpEmptyHost({
     return () => {
       live = false
     }
-  }, [remote])
+  }, [remote, hasOwnComputer])
 
-  const canCopy = remote && localIds.length > 0
+  const canCopy = remote && hasOwnComputer && localIds.length > 0
 
   return (
     <div className="space-y-2 rounded-xl border border-dashed border-border px-4 py-3">

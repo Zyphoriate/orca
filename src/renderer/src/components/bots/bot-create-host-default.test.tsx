@@ -103,10 +103,10 @@ it('opens on this computer when the default host is stopped or offline', () => {
   expect(result.current.defaultUnavailable).toMatchObject({ hostId: wslHostId, blocked: 'offline' })
 })
 
-it('keeps this computer in a paired web window', () => {
+it('opens on the paired server in a web window, which has no computer of its own', () => {
   vi.stubGlobal('__ORCA_WEB_CLIENT__', true)
   const { result } = renderHook(() => useBotCreateHost(true))
-  expect(result.current.host.hostId).toBe(LOCAL_EXECUTION_HOST_ID)
+  expect(result.current.host.hostId).toBe(wslHostId)
 })
 
 it('keeps an explicit starting host over the default one', () => {

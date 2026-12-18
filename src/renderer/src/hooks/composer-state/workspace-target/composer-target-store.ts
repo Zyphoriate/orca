@@ -9,6 +9,7 @@ import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-c
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { getHeaderCreateWorkspaceTarget } from '@/components/sidebar/worktree-list/rows/header-create-workspace-target'
 import { buildExecutionHostRegistry } from '../../../../../shared/execution-host/execution-host-registry'
+import { withoutLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { normalizeDefaultWorktreeHostId } from '../../../../../shared/execution-host/default-worktree-host'
 import { indexExecutionHostsById } from '../../../../../shared/execution-host/managed-orcad-execution-host'
 import { executionHostRouteId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-direct-copies'
@@ -144,16 +145,19 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
 
   const hostOptions = useMemo(
     () =>
-      buildExecutionHostRegistry({
-        repos,
-        settings,
-        hostSource: 'configured-only',
-        sshTargetLabels,
-        sshConnectionStates,
-        runtimeEnvironments,
-        runtimeStatusByEnvironmentId,
-        hostLabelOverrides: getHostDisplayLabelOverrides(settings)
-      }),
+      withoutLocalExecutionHost(
+        buildExecutionHostRegistry({
+          repos,
+          settings,
+          hostSource: 'configured-only',
+          sshTargetLabels,
+          sshConnectionStates,
+          runtimeEnvironments,
+          runtimeStatusByEnvironmentId,
+          hostLabelOverrides: getHostDisplayLabelOverrides(settings)
+        }),
+        (host) => host.id
+      ),
     [
       repos,
       settings,

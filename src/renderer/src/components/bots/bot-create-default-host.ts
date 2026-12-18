@@ -34,7 +34,11 @@ export function botCreateDefaultHost(input: {
   pairedWeb: boolean
 }): BotCreateDefaultHost {
   if (input.pairedWeb) {
-    return THIS_COMPUTER
+    // The server this window paired to is its only computer; New bot opens on it, not on the viewer's.
+    const server = input.hosts.find(
+      (host) => host.hostId !== LOCAL_EXECUTION_HOST_ID && !host.blocked
+    )
+    return server ? { hostId: server.hostId, unavailable: null } : THIS_COMPUTER
   }
   const distro = input.windowsRuntimeDistro
   const candidate =

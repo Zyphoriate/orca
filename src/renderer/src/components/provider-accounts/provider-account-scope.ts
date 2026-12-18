@@ -2,6 +2,7 @@ import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { getLocalExecutionHostLabel } from '../../../../shared/execution-host/execution-host'
 import { translateLocalExecutionHostLabel } from '../../runtime/hosts/display/execution-host-label'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** Which host a provider card belongs to, and how to change it. */
@@ -37,8 +38,9 @@ export function getProviderAccountScope(
 ): ProviderHostScope {
   return {
     label: providerHostScopeLabel(target, serverName, t),
+    // A web tab's `local` is the server it paired to, so its credentials are remote-owned too.
     description:
-      target.kind === 'environment'
+      target.kind === 'environment' || clientSuppressesLocalExecutionHost()
         ? t(
             'auto.components.settings.providerAccountScope.remoteServerCredentialsDefaultHost',
             'Credentials and account checks for this provider are owned by this remote server. To use another host, change the default host in Settings > Remote Orca Servers.'

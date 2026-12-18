@@ -15,7 +15,7 @@ import {
   setWebuiExposure
 } from '../../main/webui/webui-settings-store'
 import { readWsFallbackPort } from '../../main/runtime/rpc/transports/websocket/ws-fallback-port-store'
-import { DEFAULT_WS_PORT } from '../../main/runtime/rpc/server/runtime-rpc-pairing-types'
+import { DEFAULT_WS_PORT } from '../../shared/remote-runtime/runtime-ws-port'
 import {
   webuiEntryUrl,
   webuiExposureIsNetworkExposed,

@@ -21,7 +21,8 @@ import type {
 } from '../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { PairingOfferUnavailableReason } from '../../../../shared/remote-runtime/orcad-distribution/orcad-health-types'
 
-export const DEFAULT_WS_PORT = 6768
+// Defined in shared so the CLI can read the port without pulling this module's type graph.
+export { DEFAULT_WS_PORT } from '../../../../shared/remote-runtime/runtime-ws-port'
 
 // Unpaired desktop starts on loopback; explicit network pairing or serve may expose interfaces (STA-2370).
 export const WS_BIND_HOST_LOOPBACK = '127.0.0.1'

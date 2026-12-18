@@ -10,7 +10,7 @@ name: Arch Linux Repo Publish
 on:
   pull_request:
     paths:
-      - 'packaging/arch/**'
+      - 'docs/arch/**'
       - '.github/workflows/arch-repo-publish.yml'
   workflow_dispatch:
     inputs:
@@ -42,8 +42,8 @@ jobs:
       - name: Syntax check
         run: |
           set -euo pipefail
-          bash -n packaging/arch/build.sh
-          bash -n packaging/arch/PKGBUILD
+          bash -n docs/arch/build.sh
+          bash -n docs/arch/PKGBUILD
 
       # Why: exercises the real build.sh path (render, makepkg with overridden CARCH for both
       # arches, signing, repo-add, alias copies) without downloading ~360 MB of real .debs.
@@ -75,9 +75,9 @@ jobs:
           key=$(as_builder gpg --batch --with-colons --list-secret-keys | awk -F: '$1=="fpr"{print $10; exit}')
 
           as_builder env ORCA_DEB_DIR="$smoke/debs" \
-            bash packaging/arch/build.sh 0.0.1 "$smoke/out-unsigned"
+            bash docs/arch/build.sh 0.0.1 "$smoke/out-unsigned"
           as_builder env ORCA_DEB_DIR="$smoke/debs" GPGKEY="$key" \
-            bash packaging/arch/build.sh 0.0.1 "$smoke/out"
+            bash docs/arch/build.sh 0.0.1 "$smoke/out"
 
           for arch in x86_64 aarch64; do
             repo="$smoke/out/$arch"
@@ -210,7 +210,7 @@ jobs:
           # Public release assets; curl fallback in build.sh needs no token, so none is passed.
           runuser -u builder -- env HOME=/home/builder GNUPGHOME="$GNUPGHOME_BUILDER" \
             GPGKEY="$FINGERPRINT_BUILDER" ORCA_REPO="$REPO" \
-            bash packaging/arch/build.sh "${VERSION}" /home/builder/out
+            bash docs/arch/build.sh "${VERSION}" /home/builder/out
           echo "OUT_DIR=/home/builder/out" >>"$GITHUB_ENV"
 
       - name: Publish to arch-repo releases
@@ -237,7 +237,7 @@ jobs:
               SigLevel = PackageRequired DatabaseRequired TrustedOnly
               Server = https://github.com/${REPO}/releases/download/arch-repo-\$arch
 
-          Signing key: orca-arch-key.asc (fingerprint ${fpr}). See https://github.com/${REPO}/tree/main/packaging/arch."
+          Signing key: orca-arch-key.asc (fingerprint ${fpr}). See https://github.com/${REPO}/tree/main/docs/arch."
             if ! gh release view "$release" --repo "$REPO" >/dev/null 2>&1; then
               gh release create "$release" --repo "$REPO" --prerelease --latest=false \
                 --title "Arch Linux repository (${arch})" --notes "$notes"

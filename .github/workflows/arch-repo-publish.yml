@@ -25,6 +25,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     container: archlinux:base-devel
     permissions:
       contents: read
@@ -111,6 +112,7 @@ jobs:
       group: arch-repo-publish
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     container: archlinux:base-devel
     permissions:
       contents: write

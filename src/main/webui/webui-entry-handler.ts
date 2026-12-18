@@ -47,9 +47,9 @@ export type WebuiEntryHandlerOptions = {
   createOffer: (
     accessKey: string,
     context: WebuiOfferContext
-  ) => { available: true; pairingUrl: string } | { available: false; guidance: string }
+  ) => Promise<{ available: true; pairingUrl: string } | { available: false; guidance: string }>
   /** Persisted-key comparison; the handler normalizes shape before calling. */
-  keyMatches: (accessKey: string) => boolean
+  keyMatches: (accessKey: string) => Promise<boolean>
 }
 
 export function createWebuiEntryHandler(options: WebuiEntryHandlerOptions): RequestListener {
@@ -105,11 +105,11 @@ async function handleWebuiOfferRequest(
     return
   }
   const presentedKey = readWebuiAccessKey(request.url)
-  if (!presentedKey || !safeKeyEquals(presentedKey, options.keyMatches)) {
+  if (!presentedKey || !(await safeKeyEquals(presentedKey, options.keyMatches))) {
     writeWebuiJson(response, 401, { error: 'invalid_key' })
     return
   }
-  const offer = options.createOffer(presentedKey, webuiOfferContext(request))
+  const offer = await options.createOffer(presentedKey, webuiOfferContext(request))
   if (!offer.available) {
     writeWebuiJson(response, 503, { error: 'offer_unavailable', guidance: offer.guidance })
     return
@@ -117,15 +117,18 @@ async function handleWebuiOfferRequest(
   writeWebuiJson(response, 200, { pairingUrl: offer.pairingUrl })
 }
 
-// Normalize then compare length-padded so response timing cannot leak the key length.
-function safeKeyEquals(presented: string, matches: (accessKey: string) => boolean): boolean {
+// Normalize then pad the length so response timing cannot leak the key length.
+async function safeKeyEquals(
+  presented: string,
+  matches: (accessKey: string) => Promise<boolean>
+): Promise<boolean> {
   const normalized = presented.trim()
   if (!/^[0-9a-f]{16,128}$/.test(normalized)) {
     return false
   }
   const probe = 'x'.repeat(normalized.length)
   timingSafeEqual(Buffer.from(probe), Buffer.from(normalized))
-  return matches(normalized)
+  return await matches(normalized)
 }
 
 function readWebuiAccessKey(rawUrl: string | undefined): string | null {

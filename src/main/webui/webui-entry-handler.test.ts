@@ -12,11 +12,11 @@ const handler = createWebuiEntryHandler({
     response.statusCode = 200
     response.end('static')
   },
-  createOffer: (accessKey) =>
+  createOffer: async (accessKey) =>
     accessKey === 'a'.repeat(48)
       ? { available: true, pairingUrl: 'orca://pair?code=Zm9v' }
       : { available: false, guidance: 'nope' },
-  keyMatches: (accessKey) => accessKey === 'a'.repeat(48)
+  keyMatches: async (accessKey) => accessKey === 'a'.repeat(48)
 })
 
 const server = createServer(handler)

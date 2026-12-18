@@ -318,7 +318,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     }
   }
 
-  createWebuiOffer(args: WebuiOfferRequest): WebuiOfferResult {
+  createWebuiOffer(args: WebuiOfferRequest): Promise<WebuiOfferResult> {
     return createWebuiOfferForHost(webuiKeyValidator(this.userDataPath), args, (offerArgs) =>
       this.createPairingOffer(offerArgs)
     )

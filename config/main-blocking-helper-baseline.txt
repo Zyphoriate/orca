@@ -1164,12 +1164,10 @@
 3 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 2 src/main/runtime/rpc/server/runtime-rpc-binary-routing.ts
-10 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts # one-shot listener start: WebUI exposure and fallback ports
+9 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts # one-shot listener start: WebUI exposure and fallback ports
 1 src/main/runtime/rpc/server/runtime-rpc-network-exposure.ts
-1 src/main/runtime/rpc/server/runtime-rpc-pairing.ts # offer mint reads the profile access key
 1 src/main/runtime/rpc/server/runtime-rpc-request-admission.ts
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
-2 src/main/runtime/rpc/server/webui-transport-options.ts # browser-bootstrap offer mint checks the saved access key
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
 2 src/main/runtime/session-construction/agent-session/get-agent-session-execution-namespace.ts
 1 src/main/runtime/session-tabs/chat/structured-session-create-support.ts

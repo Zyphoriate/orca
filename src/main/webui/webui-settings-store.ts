@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import { isRecord } from '../../shared/agent-status/child-work/agent-status-child-work-value-guards'
@@ -184,7 +185,10 @@ export function isWebuiEnabled(userDataPath: string): boolean {
 }
 
 export function webuiAccessKeyMatches(userDataPath: string, presented: string): boolean {
-  const expected = readWebuiSettings(userDataPath).accessKey
+  return webuiPresentedKeyMatches(readWebuiSettings(userDataPath).accessKey, presented)
+}
+
+export function webuiPresentedKeyMatches(expected: string | undefined, presented: string): boolean {
   if (!expected) {
     return false
   }
@@ -194,4 +198,47 @@ export function webuiAccessKeyMatches(userDataPath: string, presented: string): 
     return false
   }
   return timingSafeEqual(presentedBuffer, expectedBuffer)
+}
+
+export type WebuiAccessKeySnapshot = {
+  key: string | null
+  /** Identity of the file the key came from; a rewrite publishes a different one. */
+  stamp: string
+}
+
+/**
+ * Read the access key off the event loop, for the browser bootstrap route that shares this
+ * process with every terminal. writeDurableSecureJsonFile publishes by rename, so a rotate or
+ * disable from the CLI always moves inode and mtime: a caller may cache on that stamp.
+ */
+export async function readWebuiAccessKeySnapshot(
+  userDataPath: string
+): Promise<WebuiAccessKeySnapshot> {
+  try {
+    const handle = await open(webuiSettingsPath(userDataPath), 'r')
+    try {
+      const [stat, contents] = await Promise.all([handle.stat(), handle.readFile('utf8')])
+      return {
+        key: parseWebuiAccessKey(contents),
+        stamp: `${String(stat.ino)}:${String(stat.mtimeMs)}:${String(stat.size)}`
+      }
+    } finally {
+      await handle.close()
+    }
+  } catch {
+    return { key: null, stamp: '' }
+  }
+}
+
+function parseWebuiAccessKey(contents: string): string | null {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(contents)
+  } catch {
+    return null
+  }
+  if (!isRecord(parsed) || typeof parsed.accessKey !== 'string') {
+    return null
+  }
+  return parsed.accessKey.length > 0 ? parsed.accessKey : null
 }

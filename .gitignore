@@ -165,3 +165,6 @@ ci-shards/
 /.build/windows-native-benchmark/
 
 .local/static-analysis-research/
+# orcad build outputs assembled beside the runtime entry.
+src/main/orcad/bin/
+src/main/orcad/out/

@@ -5,7 +5,7 @@ import {
   migrateMobilePairingDataToCanonicalUserDataPath
 } from '../../persistence/loading-store/user-data-path'
 import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
-import { isWebuiEnabled } from '../../webui/webui-settings-store'
+import { isWebuiEnabled, webuiServeBindHost } from '../../webui/webui-settings-store'
 import { resolveServePinnedBindHost } from '../serve-launch/serve-pinned-bind-host'
 import { isOrcadSidecarLaunch } from '../../window/activation/foreground-activation-policy'
 import type { MainWindowOpenOptions } from '../../window/main-window/main-window-contracts'
@@ -60,7 +60,8 @@ function installRuntimeRpc(
   const devWsPort = !app.isPackaged && !isE2E ? 6769 : undefined
   const pinnedBindHost = resolveServePinnedBindHost({
     orcadSidecar: isOrcadSidecarLaunch(),
-    serveOptions
+    serveOptions,
+    webuiBindHost: webuiServeBindHost(getCanonicalUserDataPath())
   })
   const installRemoteHooks = state.core.installRemoteManagedAgentHooks
   const runtimeRpc = new OrcaRuntimeRpcServer({

@@ -38,6 +38,7 @@ import {
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { forgetPeerViewPicks } from '../../../bots/team-share/teammate-peer-view-request'
 import { webuiTransportOptions } from './webui-transport-options'
+import { readWebuiExposure } from '../../../webui/webui-settings-store'
 import { isBrowserEngineSidecarLaunch } from '../callers/browser-engine-sidecar-launch'
 import {
   loadHostDescriptor,
@@ -197,7 +198,9 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       ...webuiTransportOptions({
         userDataPath: this.userDataPath,
         enableWebui: this.enableWebui,
-        createWebuiOffer: (this as unknown as RuntimeRpcPairing).createWebuiOffer
+        webuiExposure: readWebuiExposure(this.userDataPath),
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only RuntimeRpcPairing starts this transport, and the arrow keeps the method bound.
+        createWebuiOffer: (args) => (this as unknown as RuntimeRpcPairing).createWebuiOffer(args)
       }),
       ...this.webSocketSourceGuardOption(),
 

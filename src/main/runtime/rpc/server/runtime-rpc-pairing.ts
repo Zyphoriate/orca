@@ -40,6 +40,7 @@ import {
   pairingUnavailable,
   type MobileRelayPairingProvider,
   type PairingOfferUnavailable,
+  type WebuiOfferRequest,
   type WebuiOfferResult
 } from './runtime-rpc-pairing-types'
 import {
@@ -317,11 +318,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     }
   }
 
-  createWebuiOffer(args: { accessKey: string; address?: string | null }): WebuiOfferResult {
-    return createWebuiOfferForHost(
-      webuiKeyValidator(this.userDataPath),
-      args.accessKey,
-      (offerArgs) => this.createPairingOffer({ ...offerArgs, address: args.address ?? null })
+  createWebuiOffer(args: WebuiOfferRequest): WebuiOfferResult {
+    return createWebuiOfferForHost(webuiKeyValidator(this.userDataPath), args, (offerArgs) =>
+      this.createPairingOffer(offerArgs)
     )
   }
   protected queueOrRetainRelayDeviceRevoke(deviceId: string, binding: RelayDeviceBinding): void {

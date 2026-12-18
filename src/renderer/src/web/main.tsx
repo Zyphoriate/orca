@@ -129,14 +129,13 @@ function WebRootBoundary({
 
 // Why await: where a new pairing may be stored depends on what this browser can keep secret,
 // and the same-origin WebUI offer (if any) must be settled before the startup decision runs.
+const webuiAccessKey = readWebuiAccessKeyFromLocation(window.location)
 void Promise.all([
   initWebDeviceKeySupport().catch((error: unknown) =>
     console.warn('[web] Device key probe failed', error)
   ),
-  readWebuiAccessKeyFromLocation(window.location)
-    ? fetchSameOriginWebPairingOffer(
-        readWebuiAccessKeyFromLocation(window.location) as string
-      ).catch((error: unknown) => {
+  webuiAccessKey
+    ? fetchSameOriginWebPairingOffer(webuiAccessKey).catch((error: unknown) => {
         console.warn('[web] WebUI auto-connect probe failed', error)
         return null
       })

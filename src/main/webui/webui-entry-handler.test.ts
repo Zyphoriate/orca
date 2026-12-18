@@ -1,8 +1,9 @@
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import type { AddressInfo } from 'node:net'
 import { afterAll, describe, expect, it } from 'vitest'
-import { createWebuiEntryHandler } from './webui-entry-handler'
+import { createWebuiEntryHandler, webuiOfferContext } from './webui-entry-handler'
+import type { WebuiOfferRequestSource } from './webui-entry-handler'
+import type { WebuiOfferContext } from '../runtime/rpc/server/webui-transport-options'
 
 const staticHits: string[] = []
 const handler = createWebuiEntryHandler({
@@ -21,7 +22,8 @@ const handler = createWebuiEntryHandler({
 const server = createServer(handler)
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
-const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+const address = server.address()
+const baseUrl = `http://127.0.0.1:${address && typeof address === 'object' ? address.port : 0}`
 
 afterAll(() => {
   server.close()
@@ -60,5 +62,30 @@ describe('webui entry handler', () => {
     expect(response.headers.get('allow')).toBe('GET, HEAD')
     expect(response.headers.get('cache-control')).toBe('no-store')
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
+  })
+})
+
+describe('webuiOfferContext', () => {
+  const request = (
+    remoteAddress: string,
+    localAddress: string,
+    host: string
+  ): WebuiOfferRequestSource => ({
+    socket: { remoteAddress, localAddress },
+    headers: { host }
+  })
+
+  it('carries the dialled Host and flags a browser from another machine', () => {
+    const lan = request('192.168.1.7', '192.168.1.20', '192.168.1.20:6768')
+    expect(webuiOfferContext(lan)).toEqual({
+      requestHost: '192.168.1.20:6768',
+      offComputer: true
+    } satisfies WebuiOfferContext)
+    // A loopback visit and an SSH forward both stay on this computer.
+    expect(webuiOfferContext(request('127.0.0.1', '127.0.0.1', '127.0.0.1:6768'))).toEqual({
+      requestHost: '127.0.0.1:6768',
+      offComputer: false
+    })
+    expect(webuiOfferContext(request('::1', '::1', 'localhost:6768')).offComputer).toBe(false)
   })
 })

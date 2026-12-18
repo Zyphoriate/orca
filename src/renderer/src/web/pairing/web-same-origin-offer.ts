@@ -31,7 +31,7 @@ export async function fetchSameOriginWebPairingOffer(
     if (!response.ok) {
       return null
     }
-    payload = (await response.json()) as unknown
+    payload = await response.json()
   } catch {
     return null
   }
@@ -84,11 +84,29 @@ function parseWebuiOfferPayload(pairingUrl: string): WebPairingOffer | null {
   }
 }
 
-function offerEndpointIsSameOrigin(offer: WebPairingOffer): boolean {
+/** ws(s):// and http(s):// name the same server; a LAN browser dials the host it loaded the page from. */
+export function offerEndpointIsSameOrigin(
+  offer: WebPairingOffer,
+  pageOrigin: string = window.location.origin
+): boolean {
+  const page = httpOriginOf(pageOrigin)
+  const endpoint = httpOriginOf(offer.endpoint)
+  return endpoint !== null && endpoint === page
+}
+
+function httpOriginOf(raw: string): string | null {
   try {
-    return new URL(offer.endpoint).origin === new URL(window.location.origin).origin
+    const url = new URL(raw)
+    if (url.protocol === 'ws:') {
+      url.protocol = 'http:'
+    } else if (url.protocol === 'wss:') {
+      url.protocol = 'https:'
+    } else if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return null
+    }
+    return url.origin.toLowerCase()
   } catch {
-    return false
+    return null
   }
 }
 

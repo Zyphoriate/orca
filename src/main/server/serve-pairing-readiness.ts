@@ -2,7 +2,8 @@ import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
 import { getDefaultPairingAddress } from '../runtime/rpc/server/pairing/network/pairing-network-interfaces'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
-import { isWebuiEnabled, readWebuiSettings } from '../webui/webui-settings-store'
+import { isWebuiEnabled, readWebuiExposure, readWebuiSettings } from '../webui/webui-settings-store'
+import { webuiEntryUrl } from '../webui/webui-exposure'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
@@ -39,6 +40,15 @@ export async function buildServePairingReadiness(
         grants: options.grantDesktopControl ? ['desktop-control'] : []
       })
 
+  const webuiUrl =
+    options.userDataPath && advertised?.ok && isWebuiEnabled(options.userDataPath)
+      ? webuiEntryUrl({
+          exposure: readWebuiExposure(options.userDataPath),
+          accessKey: readWebuiSettings(options.userDataPath).accessKey,
+          endpoint: advertised.endpoint
+        })
+      : null
+
   return {
     boundEndpoint,
     advertisedEndpoint: advertised?.ok ? advertised.endpoint : null,
@@ -53,26 +63,8 @@ export async function buildServePairingReadiness(
           qr: options.mobilePairing ? await renderServePairingQr(offer.pairingUrl) : null
         }
       : offer,
-    ...(options.userDataPath && isWebuiEnabled(options.userDataPath) && advertised?.ok
-      ? {
-          webuiUrl: webuiEntryUrl(
-            advertised.endpoint,
-            readWebuiSettings(options.userDataPath).accessKey
-          )
-        }
-      : {})
+    ...(webuiUrl ? { webuiUrl } : {})
   }
-}
-
-function webuiEntryUrl(endpoint: string, accessKey: string | undefined): string | undefined {
-  if (!accessKey) {
-    return undefined
-  }
-  const url = new URL(endpoint)
-  url.protocol = url.protocol === 'wss:' ? 'https:' : 'http:'
-  url.pathname = '/web-index.html'
-  url.search = `?k=${encodeURIComponent(accessKey)}`
-  return url.toString()
 }
 
 export function servePublishMode(options: {

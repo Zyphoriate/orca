@@ -3,7 +3,14 @@ import {
   answerWithoutWebClient,
   createStaticWebClientHandler
 } from '../runtime/rpc/transports/websocket/static-web-client-handler'
-import type { WebuiTransportOption } from '../runtime/rpc/server/webui-transport-options'
+import {
+  classifyNetworkSource,
+  normalizeSourceAddress
+} from '../runtime/rpc/transports/websocket/source-admission/network-source-class'
+import type {
+  WebuiOfferContext,
+  WebuiTransportOption
+} from '../runtime/rpc/server/webui-transport-options'
 import type { RequestListener, IncomingMessage, ServerResponse } from 'node:http'
 
 /** Serve static web client assets with the WebUI offer route composed in front when enabled. */
@@ -38,7 +45,8 @@ export type WebuiEntryHandlerOptions = {
   staticHandler: RequestListener
   /** Mint a fresh runtime-scope pairing offer for a validated access key. */
   createOffer: (
-    accessKey: string
+    accessKey: string,
+    context: WebuiOfferContext
   ) => { available: true; pairingUrl: string } | { available: false; guidance: string }
   /** Persisted-key comparison; the handler normalizes shape before calling. */
   keyMatches: (accessKey: string) => boolean
@@ -51,6 +59,25 @@ export function createWebuiEntryHandler(options: WebuiEntryHandlerOptions): Requ
       return
     }
     void handleWebuiOfferRequest(request, response, options)
+  }
+}
+
+/** Only the two socket facts and the dialled host are read, so callers and tests need no cast. */
+export type WebuiOfferRequestSource = {
+  socket: { remoteAddress?: string; localAddress?: string }
+  headers: { host?: string }
+}
+
+/** The address and reach an offer should carry, read from the socket the browser used. */
+export function webuiOfferContext(request: WebuiOfferRequestSource): WebuiOfferContext {
+  const { localAddress, remoteAddress } = request.socket
+  const sourceClass = classifyNetworkSource(remoteAddress)
+  return {
+    requestHost: request.headers.host ?? null,
+    offComputer:
+      sourceClass !== null &&
+      sourceClass !== 'loopback' &&
+      normalizeSourceAddress(remoteAddress) !== normalizeSourceAddress(localAddress)
   }
 }
 
@@ -82,7 +109,7 @@ async function handleWebuiOfferRequest(
     writeWebuiJson(response, 401, { error: 'invalid_key' })
     return
   }
-  const offer = options.createOffer(presentedKey)
+  const offer = options.createOffer(presentedKey, webuiOfferContext(request))
   if (!offer.available) {
     writeWebuiJson(response, 503, { error: 'offer_unavailable', guidance: offer.guidance })
     return

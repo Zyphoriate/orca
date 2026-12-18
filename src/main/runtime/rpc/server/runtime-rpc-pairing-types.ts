@@ -184,6 +184,15 @@ export function webClientPathForEndpoint(pathname: string): string {
   return `${pathname.replace(/\/$/, '')}/web-index.html`
 }
 
+/** One validated WebUI browser request: the key it presented and where it came from. */
+export type WebuiOfferRequest = {
+  accessKey: string
+  /** Endpoint the minted offer advertises, or null to advertise what the listener bound. */
+  address: string | null
+  /** The peer address is off this machine, so its device must be allowed to return from the network. */
+  offComputer: boolean
+}
+
 export type WebuiOfferResult =
   | { available: true; pairingUrl: string; endpoint?: string; deviceId?: string }
   | { available: false; reason?: 'unauthorized' | 'unavailable'; guidance: string }

@@ -1,12 +1,12 @@
 import {
   readWebuiAccessKeySnapshot,
   webuiPresentedKeyMatches
-} from '../../../webui/webui-settings-store'
+} from '../../../../shared/webui/webui-settings-store'
 import {
   LOOPBACK_WEBUI_EXPOSURE,
   webuiOfferAddress,
   type WebuiExposure
-} from '../../../webui/webui-exposure'
+} from '../../../../shared/webui/webui-exposure'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { WebuiOfferRequest, WebuiOfferResult } from './runtime-rpc-pairing-types'
 

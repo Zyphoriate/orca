@@ -13,8 +13,8 @@ import {
   readWebuiSettings,
   rotateWebuiAccessKey,
   setWebuiExposure
-} from '../../main/webui/webui-settings-store'
-import { readWsFallbackPort } from '../../main/runtime/rpc/transports/websocket/ws-fallback-port-store'
+} from '../../shared/webui/webui-settings-store'
+import { readWsFallbackPort } from '../../shared/remote-runtime/ws-fallback-port-store'
 import { DEFAULT_WS_PORT } from '../../shared/remote-runtime/runtime-ws-port'
 import {
   webuiEntryUrl,
@@ -24,7 +24,7 @@ import {
   WEBUI_PUBLIC_URL_ENV,
   WebuiExposureError,
   type WebuiExposure
-} from '../../main/webui/webui-exposure'
+} from '../../shared/webui/webui-exposure'
 
 type WebuiStatusResult = {
   enabled: boolean

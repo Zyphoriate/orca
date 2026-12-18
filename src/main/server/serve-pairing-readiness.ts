@@ -2,8 +2,12 @@ import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
 import { getDefaultPairingAddress } from '../runtime/rpc/server/pairing/network/pairing-network-interfaces'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
-import { isWebuiEnabled, readWebuiExposure, readWebuiSettings } from '../webui/webui-settings-store'
-import { webuiEntryUrl } from '../webui/webui-exposure'
+import {
+  isWebuiEnabled,
+  readWebuiExposure,
+  readWebuiSettings
+} from '../../shared/webui/webui-settings-store'
+import { webuiEntryUrl } from '../../shared/webui/webui-exposure'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(

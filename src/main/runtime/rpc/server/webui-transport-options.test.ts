@@ -6,7 +6,7 @@ import {
   disableWebui,
   ensureWebuiAccessKey,
   rotateWebuiAccessKey
-} from '../../../webui/webui-settings-store'
+} from '../../../../shared/webui/webui-settings-store'
 import {
   createWebuiOfferForHost,
   webuiKeyValidator,

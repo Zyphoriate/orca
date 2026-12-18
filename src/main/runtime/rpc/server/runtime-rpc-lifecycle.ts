@@ -14,7 +14,7 @@ import {
   readWsFallbackPort,
   wsFallbackPortLadder,
   writeWsFallbackPort
-} from '../transports/websocket/ws-fallback-port-store'
+} from '../../../../shared/remote-runtime/ws-fallback-port-store'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { RuntimeRpcPairing } from './runtime-rpc-pairing'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
@@ -38,7 +38,7 @@ import {
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { forgetPeerViewPicks } from '../../../bots/team-share/teammate-peer-view-request'
 import { webuiTransportOptions } from './webui-transport-options'
-import { readWebuiExposure } from '../../../webui/webui-settings-store'
+import { readWebuiExposure } from '../../../../shared/webui/webui-settings-store'
 import { isBrowserEngineSidecarLaunch } from '../callers/browser-engine-sidecar-launch'
 import {
   loadHostDescriptor,

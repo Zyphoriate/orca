@@ -2,7 +2,7 @@ import {
   ORCAD_LOOPBACK_BIND_HOST,
   resolveOrcadBindHost
 } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-bind-address'
-import { webuiServeBindHost } from '../../webui/webui-settings-store'
+import { webuiServeBindHost } from '../../../shared/webui/webui-settings-store'
 
 /** `--bind` is the operator's word; otherwise an enabled LAN WebUI pins the interface it asked for. */
 export function resolveOrcadServeBindHost(

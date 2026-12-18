@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomBytes, timingSafeEqual } from 'node:crypto'
-import { isRecord } from '../../shared/agent-status/child-work/agent-status-child-work-value-guards'
-import { writeDurableSecureJsonFile } from '../../shared/secure-storage/secure-file'
+import { isRecord } from '../agent-status/child-work/agent-status-child-work-value-guards'
+import { writeDurableSecureJsonFile } from '../secure-storage/secure-file'
 import {
   normalizeWebuiBind,
   normalizeWebuiPublicUrl,

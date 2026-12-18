@@ -11,5 +11,10 @@ export const SERVE_PAIRING_HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'pair',
     keys: ['pair', 'pair mobile', 'pair devices', 'pair revoke'],
     load: async () => (await import('./pair.js')).PAIR_HANDLERS
+  },
+  {
+    name: 'webui',
+    keys: ['webui', 'webui on', 'webui off', 'webui rotate'],
+    load: async () => (await import('./webui.js')).WEBUI_HANDLERS
   }
 ]

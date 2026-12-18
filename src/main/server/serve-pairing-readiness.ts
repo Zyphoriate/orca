@@ -2,6 +2,7 @@ import type { OrcaRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import { resolveAdvertisedPairingEndpoint } from '../runtime/rpc/server/pairing/network/pairing-endpoint'
 import { getDefaultPairingAddress } from '../runtime/rpc/server/pairing/network/pairing-network-interfaces'
 import { assertServeProjectRoot, renderServePairingQr } from './serve-pairing-output'
+import { isWebuiEnabled, readWebuiSettings } from '../webui/webui-settings-store'
 import type { ServeReadiness, ServeReadinessOutput } from './serve-readiness'
 
 export async function buildServePairingReadiness(
@@ -10,9 +11,10 @@ export async function buildServePairingReadiness(
     noPairing?: boolean
     mobilePairing?: boolean
     grantDesktopControl?: boolean
+    userDataPath?: string
   },
   rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
-): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
+): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing' | 'webuiUrl'>> {
   const boundEndpoint = rpc.getWebSocketEndpoint()
   // A phone can't dial the loopback a wildcard bind advertises; pick the address `orca pair --mobile` would.
   const pairingAddress =
@@ -50,8 +52,27 @@ export async function buildServePairingReadiness(
           scope: options.mobilePairing ? 'mobile' : 'runtime',
           qr: options.mobilePairing ? await renderServePairingQr(offer.pairingUrl) : null
         }
-      : offer
+      : offer,
+    ...(options.userDataPath && isWebuiEnabled(options.userDataPath) && advertised?.ok
+      ? {
+          webuiUrl: webuiEntryUrl(
+            advertised.endpoint,
+            readWebuiSettings(options.userDataPath).accessKey
+          )
+        }
+      : {})
   }
+}
+
+function webuiEntryUrl(endpoint: string, accessKey: string | undefined): string | undefined {
+  if (!accessKey) {
+    return undefined
+  }
+  const url = new URL(endpoint)
+  url.protocol = url.protocol === 'wss:' ? 'https:' : 'http:'
+  url.pathname = '/web-index.html'
+  url.search = `?k=${encodeURIComponent(accessKey)}`
+  return url.toString()
 }
 
 export function servePublishMode(options: {

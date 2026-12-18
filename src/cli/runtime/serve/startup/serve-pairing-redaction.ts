@@ -20,7 +20,7 @@ export function createPairingRedactor(): (line: string) => string | null {
       inQr = false
       return PAIRING_HIDDEN_LINE
     }
-    if (inQr || line.startsWith('Web client URL: ')) {
+    if (inQr || line.startsWith('Web client URL: ') || line.startsWith('WebUI URL: ')) {
       return null
     }
     return line

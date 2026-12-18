@@ -60,4 +60,41 @@ describe('web pairing input', () => {
       decideWebPairingStartup({ initialPairingInput: otherPairing, storedEnvironment: null })
     ).toMatchObject({ kind: 'auto-save-runtime-offer' })
   })
+
+  it('auto-saves a WebUI offer only before any server is paired, and a URL offer wins over it', () => {
+    const storedEnvironment = {
+      id: 'web-1',
+      name: 'Home',
+      endpoints: [{ endpoint: offer.endpoint, publicKeyB64: offer.publicKeyB64 }]
+    }
+    const webuiOffer: WebPairingOffer = {
+      v: 2,
+      endpoint: 'ws://127.0.0.1:6768',
+      deviceToken: 'webui-token',
+      publicKeyB64: 'public-key',
+      scope: 'runtime'
+    }
+    const urlPairing = encodeOffer({ scope: 'runtime' })
+
+    expect(
+      decideWebPairingStartup({ initialPairingInput: null, storedEnvironment: null, webuiOffer })
+    ).toEqual({ kind: 'auto-save-webui-offer', offer: webuiOffer })
+    expect(
+      decideWebPairingStartup({ initialPairingInput: null, storedEnvironment, webuiOffer })
+    ).toEqual({ kind: 'use-stored-environment' })
+    expect(
+      decideWebPairingStartup({
+        initialPairingInput: urlPairing,
+        storedEnvironment: null,
+        webuiOffer
+      })
+    ).toMatchObject({ kind: 'auto-save-runtime-offer' })
+    expect(
+      decideWebPairingStartup({
+        initialPairingInput: null,
+        storedEnvironment: null,
+        webuiOffer: null
+      })
+    ).toEqual({ kind: 'show-connect', initialPairingInput: null })
+  })
 })

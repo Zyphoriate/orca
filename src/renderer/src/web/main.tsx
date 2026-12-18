@@ -11,6 +11,10 @@ import {
   readPairingInputFromLocation
 } from './pairing/web-pairing'
 import {
+  fetchSameOriginWebPairingOffer,
+  readWebuiAccessKeyFromLocation
+} from './pairing/web-same-origin-offer'
+import {
   createStoredWebRuntimeEnvironment,
   readStoredWebRuntimeEnvironment,
   saveStoredWebRuntimeEnvironment
@@ -20,6 +24,7 @@ import { initWebDeviceKeySupport } from './runtime/security/web-device-key-suppo
 import { WebPairingSecurityNotice } from './pairing/WebPairingSecurityNotice'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { useTranslate } from '@/i18n/use-translate'
+import type { WebPairingOffer } from './pairing/web-pairing'
 import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
 import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
 import { installAppKeyboardRouter } from '../lib/keyboard/app-keyboard-router'
@@ -31,26 +36,38 @@ import.meta.hot?.dispose(disposeBodyOverlayAttributes)
 installAppKeyboardRouter()
 const App = lazy(() => import('../App'))
 
-function WebRoot(): React.JSX.Element {
+function WebRoot({ webuiOffer }: { webuiOffer: WebPairingOffer | null }): React.JSX.Element {
   const initialPairingInput = useMemo(() => readPairingInputFromLocation(window.location), [])
   // Why: current runtime links carry scope metadata. Runtime-scope offers keep
   // the instant save path; mobile/legacy-unknown offers must be shown/probed.
   const startupDecision = useMemo(() => {
     const decision = decideWebPairingStartup({
       initialPairingInput,
-      storedEnvironment: readStoredWebRuntimeEnvironment()
+      storedEnvironment: readStoredWebRuntimeEnvironment(),
+      webuiOffer
     })
     if (
       decision.kind === 'auto-save-runtime-offer' ||
+      decision.kind === 'auto-save-webui-offer' ||
       decision.kind === 'confirm-replace-saved-server' ||
       (decision.kind === 'show-connect' && decision.initialPairingInput !== null)
     ) {
       clearPairingInputFromAddressBar()
     }
     return decision
-  }, [initialPairingInput])
+  }, [initialPairingInput, webuiOffer])
   const [hasEnvironment, setHasEnvironment] = useState(() => {
     if (startupDecision.kind === 'auto-save-runtime-offer') {
+      saveStoredWebRuntimeEnvironment(
+        createStoredWebRuntimeEnvironment({
+          name: 'Orca Server',
+          offer: startupDecision.offer,
+          previousEnvironment: readStoredWebRuntimeEnvironment()
+        })
+      )
+      return true
+    }
+    if (startupDecision.kind === 'auto-save-webui-offer') {
       saveStoredWebRuntimeEnvironment(
         createStoredWebRuntimeEnvironment({
           name: 'Orca Server',
@@ -89,7 +106,11 @@ function WebRoot(): React.JSX.Element {
   )
 }
 
-function WebRootBoundary(): React.JSX.Element {
+function WebRootBoundary({
+  webuiOffer
+}: {
+  webuiOffer: WebPairingOffer | null
+}): React.JSX.Element {
   const t = useTranslate()
   return (
     <RecoverableRenderErrorBoundary
@@ -101,18 +122,29 @@ function WebRootBoundary(): React.JSX.Element {
         'Retry the web client or reconnect to the paired runtime.'
       )}
     >
-      <WebRoot />
+      <WebRoot webuiOffer={webuiOffer} />
     </RecoverableRenderErrorBoundary>
   )
 }
 
-// Why await: where a new pairing may be stored depends on what this browser can keep secret.
-void initWebDeviceKeySupport()
-  .catch((error: unknown) => console.warn('[web] Device key probe failed', error))
-  .finally(() => {
-    ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
-      <I18nProvider>
-        <WebRootBoundary />
-      </I18nProvider>
-    )
-  })
+// Why await: where a new pairing may be stored depends on what this browser can keep secret,
+// and the same-origin WebUI offer (if any) must be settled before the startup decision runs.
+void Promise.all([
+  initWebDeviceKeySupport().catch((error: unknown) =>
+    console.warn('[web] Device key probe failed', error)
+  ),
+  readWebuiAccessKeyFromLocation(window.location)
+    ? fetchSameOriginWebPairingOffer(
+        readWebuiAccessKeyFromLocation(window.location) as string
+      ).catch((error: unknown) => {
+        console.warn('[web] WebUI auto-connect probe failed', error)
+        return null
+      })
+    : Promise.resolve(null)
+]).then(([, webuiOffer]) => {
+  ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+    <I18nProvider>
+      <WebRootBoundary webuiOffer={webuiOffer} />
+    </I18nProvider>
+  )
+})

@@ -314,7 +314,7 @@ export async function activateBackendRuntime(
   console.error(`[orcad] ${describeOrcadBindExposure(bindHost)}`)
 
   const readiness = await buildOrcadServeReadiness({
-    options: host.options,
+    options: { ...host.options, userDataPath: runtimeUserDataPath },
     runtimeId: runtime.getRuntimeId(),
     rpc,
     collectHealth

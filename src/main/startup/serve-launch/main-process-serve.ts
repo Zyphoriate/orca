@@ -21,7 +21,10 @@ export async function printServeReady(options: ServeOptions): Promise<void> {
   await state.core.serveReadinessPublisher.publish(
     {
       runtimeId: runtime.getRuntimeId(),
-      ...(await buildServePairingReadiness(options, runtimeRpc)),
+      ...(await buildServePairingReadiness(
+        { ...options, userDataPath: app.getPath('userData') },
+        runtimeRpc
+      )),
       // WSL barrier fails open; pending warns clients PTY launch may still race repair.
       managedWslCliReconciliation: state.managedWslCliReconciliationStatus
     },

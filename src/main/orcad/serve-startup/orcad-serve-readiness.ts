@@ -5,7 +5,7 @@ import type { OrcadHealth } from '../diagnostics/orcad-health'
 import type { OrcadOptions } from './orcad-start-contract'
 
 export async function buildOrcadServeReadiness(input: {
-  options: OrcadOptions
+  options: OrcadOptions & { userDataPath?: string }
   runtimeId: string
   rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
   collectHealth: () => Promise<OrcadHealth>

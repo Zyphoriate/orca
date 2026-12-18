@@ -29,6 +29,7 @@ export type WebPairingOffer = {
 
 export type WebPairingStartupDecision =
   | { kind: 'auto-save-runtime-offer'; offer: WebPairingOffer }
+  | { kind: 'auto-save-webui-offer'; offer: WebPairingOffer }
   | { kind: 'show-connect'; initialPairingInput: string | null }
   | { kind: 'confirm-replace-saved-server'; initialPairingInput: string }
   | { kind: 'use-stored-environment' }
@@ -87,8 +88,9 @@ export function readPairingInputFromLocation(
 export function decideWebPairingStartup(args: {
   initialPairingInput: string | null
   storedEnvironment: SavedServerIdentity | null
+  webuiOffer?: WebPairingOffer | null
 }): WebPairingStartupDecision {
-  const { initialPairingInput, storedEnvironment } = args
+  const { initialPairingInput, storedEnvironment, webuiOffer } = args
   const offer = initialPairingInput ? parseWebPairingInput(initialPairingInput) : null
   // Why: a link must not silently repoint a browser that is already paired to another server.
   if (
@@ -104,6 +106,11 @@ export function decideWebPairingStartup(args: {
   }
   if (offer) {
     return { kind: 'show-connect', initialPairingInput }
+  }
+  // A same-origin WebUI offer wins only before any manual pairing replaces it; a stored
+  // server keeps precedence so refreshes never repoint a deliberately paired browser.
+  if (webuiOffer && !storedEnvironment) {
+    return { kind: 'auto-save-webui-offer', offer: webuiOffer }
   }
   return storedEnvironment
     ? { kind: 'use-stored-environment' }
@@ -212,3 +219,5 @@ function normalizeWebSocketEndpoint(endpoint: string): string {
   }
   return endpoint
 }
+
+export { normalizeWebSocketEndpoint }

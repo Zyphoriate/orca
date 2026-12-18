@@ -16,6 +16,7 @@ import {
   writeWsFallbackPort
 } from '../transports/websocket/ws-fallback-port-store'
 import type { DeviceRegistry } from './pairing/device-registry'
+import type { RuntimeRpcPairing } from './runtime-rpc-pairing'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import { UnpairedDeviceAuthThrottle } from '../mobile/unpaired-device-auth-throttle'
 import { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
@@ -36,6 +37,7 @@ import {
   ensureDaemonSocketDir
 } from '../../../daemon/endpoint/publication/daemon-socket-endpoint-path'
 import { forgetPeerViewPicks } from '../../../bots/team-share/teammate-peer-view-request'
+import { webuiTransportOptions } from './webui-transport-options'
 import { isBrowserEngineSidecarLaunch } from '../callers/browser-engine-sidecar-launch'
 import {
   loadHostDescriptor,
@@ -192,7 +194,13 @@ export class RuntimeRpcLifecycle extends RuntimeRpcWebSocketDispatch {
       host: options.host,
       port: options.port,
       staticRoot: this.webClientRoot,
+      ...webuiTransportOptions({
+        userDataPath: this.userDataPath,
+        enableWebui: this.enableWebui,
+        createWebuiOffer: (this as unknown as RuntimeRpcPairing).createWebuiOffer
+      }),
       ...this.webSocketSourceGuardOption(),
+
       ...(options.fallbackPort !== undefined ? { fallbackPort: options.fallbackPort } : {}),
       ...(options.preferPinnedPort ? { preferPinnedPort: true } : {}),
       ...(options.requirePinnedPort ? { requirePinnedPort: true } : {}),

@@ -1336,7 +1336,6 @@
 1 src/main/webhooks/webhook-host-ledger.ts
 2 src/main/webhooks/webhook-host-newer-agent-hooks.ts # the ledger's two secure writes, moved out of webhook-host-ledger.ts (its count dropped by 2)
 1 src/main/webui/webui-entry-handler.ts # one-shot listener mount: bundled web client manifest
-14 src/main/webui/webui-settings-store.ts # profile access key and LAN bind live in one small sealed file
 5 src/main/window/attach-main-window-services.ts
 2 src/main/window/createMainWindow.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 3 src/main/window/desktop-integration/app-icon.ts
@@ -1479,3 +1478,4 @@
 10 src/shared/shell/command-resolution/node-cli-command-resolution.ts
 1 src/shared/shell/command-resolution/nvm-version-directories.ts
 1 src/shared/shell/launch/startup-command-staging.ts
+14 src/shared/webui/webui-settings-store.ts # profile access key and LAN bind live in one small sealed file

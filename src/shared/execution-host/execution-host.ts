@@ -1,3 +1,4 @@
+import { isWebClientRuntime, WEB_CLIENT_LOCAL_HOST_LABEL } from './web-client-host-label'
 import type { GlobalSettings } from '../settings/global-settings-types'
 import type { Repo } from '../repository/repo-types'
 import type { Worktree } from '../worktree/types'
@@ -39,7 +40,11 @@ export function getCurrentLocalPlatform(): NodeJS.Platform | null {
   return typeof process === 'undefined' ? null : process.platform
 }
 
+/** The label for the `local` execution host: the server, not the viewer's machine, inside a tab. */
 export function getLocalExecutionHostLabel(platform: NodeJS.Platform | null = null): string {
+  if (isWebClientRuntime()) {
+    return WEB_CLIENT_LOCAL_HOST_LABEL
+  }
   const localPlatform = platform ?? getCurrentLocalPlatform()
   if (localPlatform === 'darwin') {
     return 'Local Mac'

@@ -11,8 +11,10 @@ import {
   formatRelayedWslHostLabel,
   relayedWslHostOf
 } from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
+import { WEB_CLIENT_LOCAL_HOST_LABEL } from '../../../../../shared/execution-host/web-client-host-label'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 
 export function translateLocalExecutionHostLabel(
   label: string = getLocalExecutionHostLabel(),
@@ -30,6 +32,9 @@ export function translateLocalExecutionHostLabel(
   if (label === 'This computer') {
     return t('auto.components.sidebar.hostSection.thisComputer', 'This computer')
   }
+  if (label === WEB_CLIENT_LOCAL_HOST_LABEL) {
+    return t('auto.components.settings.SshTargetCard.orcaServer', 'Orca server')
+  }
   return label
 }
 
@@ -39,6 +44,16 @@ export function translateExecutionHostLabel(label: string, t: Translate = transl
     return t('auto.components.sidebar.sidebarHostOptions.3e102f111c', 'All hosts')
   }
   return translateLocalExecutionHostLabel(label, t)
+}
+
+/**
+ * The `local` host as an interpolated {{host}} should read: desktop keeps its raw label, while the
+ * web client names its server, since the viewer's browser is not a computer Orca runs on.
+ */
+export function localHostLabelForViewer(t: Translate = translate): string {
+  return clientSuppressesLocalExecutionHost()
+    ? translateLocalExecutionHostLabel(WEB_CLIENT_LOCAL_HOST_LABEL, t)
+    : getLocalExecutionHostLabel()
 }
 
 export function translateHostDisplayLabel(

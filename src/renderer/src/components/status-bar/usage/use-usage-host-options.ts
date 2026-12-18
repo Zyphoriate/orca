@@ -15,10 +15,15 @@ import { useAppStore } from '../../../store/index'
 import { useAppStoreFields, useAppStoreKey, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import {
   LOCAL_EXECUTION_HOST_ID,
+  getLocalExecutionHostLabel,
   isUnresolvedOwnerHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
+import {
+  clientSuppressesLocalExecutionHost,
+  withoutLocalExecutionHost
+} from '@/runtime/hosts/selection/web-host-policy'
 
 /** Which machine's usage the status bar shows. */
 export type UsageMachineView = {
@@ -100,7 +105,9 @@ function selectLocalMachineLabel(settings: AppState['settings'], localHostname?:
     : undefined
   const configured = settings?.machineName?.trim()
   const host = localHostname?.trim().replace(/\.local$/i, '')
-  return override || configured || host || translateLocalExecutionHostLabel('Local')
+  // A tab with no machine name of its own still names the server it runs on, not "Local".
+  const fallback = clientSuppressesLocalExecutionHost() ? getLocalExecutionHostLabel() : 'Local'
+  return override || configured || host || translateLocalExecutionHostLabel(fallback)
 }
 
 /** `withLabels` false skips the label selectors, for an always-mounted caller that needs only ids. */
@@ -186,7 +193,18 @@ export function useUsageMachineOptions(
   )
   const localHostname = useLocalHostname(needsHostname)
   const hostIds = useMemo<ExecutionHostId[]>(
-    () => [LOCAL_EXECUTION_HOST_ID, ...environmentIds.map(toRuntimeExecutionHostId)],
+    () =>
+      withoutLocalExecutionHost<ExecutionHostId>(
+        [LOCAL_EXECUTION_HOST_ID, ...environmentIds.map(toRuntimeExecutionHostId)],
+        (hostId) => hostId
+      ),
+    [environmentIds]
+  )
+  const environmentIdByHostId = useMemo(
+    () =>
+      new Map<ExecutionHostId, string>(
+        environmentIds.map((id): [ExecutionHostId, string] => [toRuntimeExecutionHostId(id), id])
+      ),
     [environmentIds]
   )
   const labels = useAppStore(
@@ -196,7 +214,7 @@ export function useUsageMachineOptions(
   return useMemo(
     () =>
       hostIds.flatMap((hostId, index) => {
-        const environmentId = environmentIds[index - 1]
+        const environmentId = environmentIdByHostId.get(hostId)
         const unreachable =
           environmentId !== undefined &&
           isDisconnectedRuntimeHostState(
@@ -206,6 +224,6 @@ export function useUsageMachineOptions(
           ? []
           : [{ hostId, label: labels[index] ?? hostId, unreachable }]
       }),
-    [hostIds, environmentIds, labels, statuses, pickedHostId, followHostId]
+    [hostIds, environmentIdByHostId, labels, statuses, pickedHostId, followHostId]
   )
 }

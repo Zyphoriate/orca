@@ -12,6 +12,7 @@ import {
 import type { TaskSourceContext } from '../../../../shared/work-items/task-source-context'
 import type { RuntimeProviderPreflightStatus } from '@/components/task-page/source-selection/task-source-provider-availability'
 import { buildExecutionHostRegistry } from '../../../../shared/execution-host/execution-host-registry'
+import { withoutLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { TASK_SOURCE_CONTEXT_RUNTIME_CAPABILITY } from '../../../../shared/work-items/task-source-runtime-capabilities'
@@ -69,15 +70,18 @@ export function useTaskPageRuntimeHosts(model: TaskPageRepoSelectionModel) {
   const hostRegistryById = useMemo(
     () =>
       new Map(
-        buildExecutionHostRegistry({
-          repos,
-          settings,
-          sshTargetLabels,
-          sshConnectionStates,
-          runtimeEnvironments,
-          runtimeStatusByEnvironmentId,
-          hostLabelOverrides: getHostDisplayLabelOverrides(settings)
-        }).map((host) => [host.id, host])
+        withoutLocalExecutionHost(
+          buildExecutionHostRegistry({
+            repos,
+            settings,
+            sshTargetLabels,
+            sshConnectionStates,
+            runtimeEnvironments,
+            runtimeStatusByEnvironmentId,
+            hostLabelOverrides: getHostDisplayLabelOverrides(settings)
+          }),
+          (host) => host.id
+        ).map((host) => [host.id, host])
       ),
     [
       repos,

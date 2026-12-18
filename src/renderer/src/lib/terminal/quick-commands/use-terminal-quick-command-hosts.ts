@@ -22,6 +22,7 @@ import {
   translateHostDisplayLabel
 } from '@/runtime/hosts/display/execution-host-label'
 import { readUiLanguageMemoInput } from '@/i18n/ui-language-memo-input'
+import { withoutLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 
 export type TerminalQuickCommandHost = {
   commands: readonly TerminalQuickCommand[]
@@ -95,17 +96,20 @@ export function getTerminalQuickCommandHostOptions(
   settings: GlobalSettings | null | undefined,
   runtimeEnvironments: readonly Pick<PublicKnownRuntimeEnvironment, 'id' | 'name'>[]
 ): { id: ExecutionHostId; label: string; isDefaultLocalLabel?: boolean }[] {
-  return buildExecutionHostRegistry({
-    repos: [],
-    settings,
-    hostSource: 'configured-only',
-    runtimeEnvironments,
-    hostLabelOverrides: getHostDisplayLabelOverrides(settings)
-  }).map((host) => ({
-    id: host.id,
-    label: host.label,
-    isDefaultLocalLabel: host.isDefaultLocalLabel
-  }))
+  return withoutLocalExecutionHost(
+    buildExecutionHostRegistry({
+      repos: [],
+      settings,
+      hostSource: 'configured-only',
+      runtimeEnvironments,
+      hostLabelOverrides: getHostDisplayLabelOverrides(settings)
+    }).map((host) => ({
+      id: host.id,
+      label: host.label,
+      isDefaultLocalLabel: host.isDefaultLocalLabel
+    })),
+    (host) => host.id
+  )
 }
 
 export function useTerminalQuickCommandHosts(
@@ -186,15 +190,18 @@ export function useTerminalQuickCommandHosts(
     }
     const hostOptions = getTerminalQuickCommandHostOptions(settings, runtimeEnvironments)
     const localHost = hostOptions.find((host) => host.id === LOCAL_EXECUTION_HOST_ID)
-    const result: TerminalQuickCommandHost[] = [
-      {
-        commands: settings?.terminalQuickCommands ?? [],
-        hostId: LOCAL_EXECUTION_HOST_ID,
-        label: localHost
-          ? translateHostDisplayLabel(localHost)
-          : getTranslatedExecutionHostLabel(LOCAL_EXECUTION_HOST_ID)
-      }
-    ]
+    const result: TerminalQuickCommandHost[] = withoutLocalExecutionHost(
+      [
+        {
+          commands: settings?.terminalQuickCommands ?? [],
+          hostId: LOCAL_EXECUTION_HOST_ID,
+          label: localHost
+            ? translateHostDisplayLabel(localHost)
+            : getTranslatedExecutionHostLabel(LOCAL_EXECUTION_HOST_ID)
+        }
+      ],
+      (host) => host.hostId
+    )
     if (
       !remoteHostId ||
       !remoteEnvironmentId ||

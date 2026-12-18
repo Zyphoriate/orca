@@ -20,6 +20,7 @@ import {
 } from '../../../../shared/execution-host/execution-host'
 import { wslHostEnvironmentLabel } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { appStoreActions } from '@/store/actions'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 
 const PENGUIN = <LinuxPenguinIcon className="size-3.5 shrink-0 text-muted-foreground" />
 const OFFLINE = <ServerOff className="size-3.5 shrink-0 text-destructive" />
@@ -133,8 +134,11 @@ export function BotComputerPicker({
   })
 
   const setup = wslSetup.state
+  // WSL distro setup installs on the machine this window runs, which a browser tab is not.
+  const webClient = clientSuppressesLocalExecutionHost()
   // Until the add makes it a host, the distro stands in for the pick so the field shows it at once.
-  const settingUp = setup.phase === 'running' || setup.phase === 'failed' ? setup.distro : null
+  const settingUp =
+    !webClient && (setup.phase === 'running' || setup.phase === 'failed') ? setup.distro : null
   if (settingUp) {
     options.unshift({
       id: SETTING_UP_ID,
@@ -166,7 +170,7 @@ export function BotComputerPicker({
       hostOptions={options}
       onAddSshHost={onAddHost ? () => onAddHost('ssh') : undefined}
       onAddRemoteServer={onAddHost ? () => onAddHost('server') : undefined}
-      onAddWslDistro={onAddHost ? wslSetup.start : undefined}
+      onAddWslDistro={onAddHost && !webClient ? wslSetup.start : undefined}
       onManageHosts={onManageHosts}
       truncateMiddle
       disabled={disabled}

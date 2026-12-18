@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
@@ -50,7 +50,7 @@ export function SessionHistorySettingsPane({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const policy = resolveAiVaultSearchSettings(settings)
-  const isWebClient = isWebClientLocation()
+  const isWebClient = clientSuppressesLocalExecutionHost()
   const closeSettingsPage = appStoreActions.closeSettingsPage
   const showAiVaultSearch = appStoreActions.showAiVaultSearch
   const markFeatureTipsSeen = appStoreActions.markFeatureTipsSeen
@@ -80,11 +80,14 @@ export function SessionHistorySettingsPane({
   }, [])
 
   const servers = isWebClient ? [] : [...environments, ...wslHosts]
-  const localEntry: SessionSearchComputerEntry = {
-    id: LOCAL_EXECUTION_HOST_ID,
-    name: translateLocalExecutionHostLabel(getLocalExecutionHostLabel()),
-    state: policy.enabled ? 'on' : 'off'
-  }
+  // A browser tab indexes nothing itself: it names no computer it could turn search on for.
+  const localEntry: SessionSearchComputerEntry | null = isWebClient
+    ? null
+    : {
+        id: LOCAL_EXECUTION_HOST_ID,
+        name: translateLocalExecutionHostLabel(getLocalExecutionHostLabel()),
+        state: policy.enabled ? 'on' : 'off'
+      }
   const serverEntries = servers.map((environment) => ({
     id: environment.id,
     name: environment.name,
@@ -220,16 +223,18 @@ export function SessionHistorySettingsPane({
       )}
       <SessionSearchComputerList
         local={
-          <SessionHistoryComputerRow
-            kind="local"
-            name={localEntry.name}
-            checked={policy.enabled}
-            disabled={busy || isWebClient}
-            onToggle={() => void toggleEnabled()}
-            {...(isWebClient || localStatusText === undefined
-              ? {}
-              : { status: localStatusText, details: sessionSearchStatusDetails(localStatus, t) })}
-          />
+          localEntry ? (
+            <SessionHistoryComputerRow
+              kind="local"
+              name={localEntry.name}
+              checked={policy.enabled}
+              disabled={busy || isWebClient}
+              onToggle={() => void toggleEnabled()}
+              {...(isWebClient || localStatusText === undefined
+                ? {}
+                : { status: localStatusText, details: sessionSearchStatusDetails(localStatus, t) })}
+            />
+          ) : null
         }
         servers={orderedServers.map((entry) => ({
           id: entry.id,

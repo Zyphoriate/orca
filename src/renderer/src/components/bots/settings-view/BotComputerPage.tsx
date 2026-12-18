@@ -9,15 +9,20 @@ import { copyPathText } from '@/lib/clipboard/copy-path-text'
 import type { Bot } from '../../../../../shared/bot-types'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { botFolderDisplay } from '../bot-presentation'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotComputerLabel, useBotHostLabel } from '../use-bot-host-label'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 
 /** This computer's label, as Settings › Bots names its group; the server's name for a paired one. */
 export function useBotComputerName(bot: Pick<Bot, 'hostId'>): string {
   const t = useTranslate()
+  const server = useBotComputerLabel(bot.hostId)
   return (
-    useBotHostLabel(bot.hostId) ?? translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t)
+    useBotHostLabel(bot.hostId) ??
+    // A web window's own bots run on its one server, so that server names them.
+    (clientSuppressesLocalExecutionHost() ? server : null) ??
+    translateLocalExecutionHostLabel(getLocalExecutionHostLabel(), t)
   )
 }
 

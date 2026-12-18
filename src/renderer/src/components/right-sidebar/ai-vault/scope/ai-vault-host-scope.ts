@@ -21,6 +21,7 @@ import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/rem
 import type { AiVaultSessionResumeTargetState } from '../session-actions/ai-vault-session-resume'
 
 import { getTranslatedExecutionHostLabel } from '../../../../runtime/hosts/display/execution-host-label'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import { translate } from '@/i18n/i18n'
 import { noteAiVaultHostScopeChosen } from './ai-vault-host-scope-choice'
 import type { Translate } from '@/i18n/use-translate'
@@ -187,7 +188,10 @@ export function buildAiVaultHostScopeOptions(args: {
     ? parseExecutionHostId(args.activeExecutionHostScope)
     : null
 
-  add({ id: LOCAL_EXECUTION_HOST_ID, label: getExecutionHostLabel(LOCAL_EXECUTION_HOST_ID) })
+  // A browser tab's own machine reads no vault; the server it paired to is listed as its own row.
+  if (!clientSuppressesLocalExecutionHost()) {
+    add({ id: LOCAL_EXECUTION_HOST_ID, label: getExecutionHostLabel(LOCAL_EXECUTION_HOST_ID) })
+  }
   if (activeHost?.kind === 'ssh') {
     add({ id: activeHost.id, label: getExecutionHostLabel(activeHost.id) })
   }

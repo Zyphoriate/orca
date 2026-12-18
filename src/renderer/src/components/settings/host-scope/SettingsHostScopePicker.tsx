@@ -1,6 +1,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { translateLocalExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
+import { clientSuppressesLocalExecutionHost } from '@/runtime/hosts/selection/web-host-policy'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -40,11 +41,13 @@ export function SettingsHostScopePicker({
   const selectedEnvironmentAvailable = environments.some(
     (environment) => environment.id === scopeEnvironmentId
   )
+  // A browser tab's own machine runs nothing, so it is not a host to choose.
+  const localOption: SettingsSearchableSelectOption = {
+    value: LOCAL_VALUE,
+    label: translateLocalExecutionHostLabel(getLocalExecutionHostLabel())
+  }
   const options: SettingsSearchableSelectOption[] = [
-    {
-      value: LOCAL_VALUE,
-      label: translateLocalExecutionHostLabel(getLocalExecutionHostLabel())
-    },
+    ...(clientSuppressesLocalExecutionHost() ? [] : [localOption]),
     ...environments
       .filter((environment) => scope.available || environment.id !== scopeEnvironmentId)
       .map((environment) => ({
